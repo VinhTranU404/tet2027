@@ -617,6 +617,24 @@ function bindEvents() {
     });
   }
 
+  // Subtle 3D tilt parallax on Hero lacquer frame (fine-pointer desktop only)
+  const heroFrame = $(".hero-frame");
+  if (
+    heroFrame &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    heroFrame.addEventListener("pointermove", (e) => {
+      const rect = heroFrame.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      heroFrame.style.transform = `rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg)`;
+    });
+    heroFrame.addEventListener("pointerleave", () => {
+      heroFrame.style.transform = "";
+    });
+  }
+
   // Click empty Hero background to shoot fireworks
   $("#trang-chu").addEventListener("click", (e) => {
     if (e.target.closest("a, button, .hero-frame, .cd-box")) return;
