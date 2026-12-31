@@ -11,11 +11,16 @@
   --lacquer-inset: rgba(24, 3, 6, 0.62);
 }
 
+html {
+  background-color: #160104;
+}
+
 body {
   background:
     radial-gradient(circle at 18% 0%, rgba(158, 28, 38, 0.34), transparent 44%),
     radial-gradient(circle at 86% 10%, rgba(240, 201, 105, 0.09), transparent 36%),
     linear-gradient(180deg, #2a0408 0%, #1d0205 58%, #160104 100%);
+  background-color: #160104;
 }
 
 /* Soft Gold Secondary Button (between btn-outline & primary btn-gold) */

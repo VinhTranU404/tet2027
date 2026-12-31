@@ -446,6 +446,11 @@ function resetClientSession() {
   gameState = createEmptyState();
 }
 
+function setGateLocked(locked) {
+  document.documentElement.classList.toggle("is-gated", locked);
+  document.body.style.overflow = locked ? "hidden" : "";
+}
+
 function forceLockout(message) {
   resetClientSession();
   $$(".modal-backdrop").forEach((m) => { if (!m.hidden) closeModal(m.id); });
@@ -457,7 +462,7 @@ function forceLockout(message) {
 
   welcomeGate.classList.remove("is-opening");
   welcomeGate.hidden = false;
-  document.body.style.overflow = "hidden";
+  setGateLocked(true);
   window.scrollTo({ top: 0, behavior: "instant" });
 
   const errorEl = $("#gate-error");
@@ -511,8 +516,8 @@ async function openWelcomeGate(e) {
     savePrefs(prefs);
     audio.tryPlay();
 
+    setGateLocked(false);
     welcomeGate.classList.add("is-opening");
-    document.body.style.overflow = "";
     effects.launchFireworkShow(4);
     effects.launchConfetti(56);
     setTimeout(() => (welcomeGate.hidden = true), 980);
@@ -550,8 +555,8 @@ async function openWelcomeGate(e) {
     loadTicker({ force: true });
     startAutoSync();
 
+    setGateLocked(false);
     welcomeGate.classList.add("is-opening");
-    document.body.style.overflow = "";
     effects.launchFireworkShow(4);
     effects.launchConfetti(56);
     setTimeout(() => (welcomeGate.hidden = true), 980);
@@ -572,7 +577,7 @@ async function openWelcomeGate(e) {
 function bindEvents() {
   // Opening curtain invite form + ?code= auto-fill
   if (welcomeGate) {
-    if (!welcomeGate.hidden) document.body.style.overflow = "hidden";
+    if (!welcomeGate.hidden) setGateLocked(true);
     const codeInput = $("#invite-code-input");
     const urlCode = new URLSearchParams(window.location.search).get("code");
     if (urlCode) codeInput.value = urlCode.trim().toUpperCase();
@@ -684,7 +689,7 @@ function bindEvents() {
     setGateMode(isAuthenticated, gameState.guestName);
     welcomeGate.classList.remove("is-opening");
     welcomeGate.hidden = false;
-    document.body.style.overflow = "hidden";
+    setGateLocked(true);
     window.scrollTo({ top: 0, behavior: "instant" });
   });
 
