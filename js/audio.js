@@ -1,9 +1,12 @@
 /* =====================================================================
-   Background Music Controller & Strict 3s Auto-Hide Volume Slider
+   Background Music Controller — Web Audio GainNode (works on iOS Safari!)
+   + Strict 3s Auto-Hide Volume Slider + Smooth Gate Duck/Swell Fade
    ===================================================================== */
 
 import { APP_CONFIG } from "./config.js";
 import { $, savePrefs, toast } from "./ui.js";
+
+const GATE_DUCK_FACTOR = 0.4;
 
 export function createAudioController(prefs) {
   const audio = $("#bgm-audio");
@@ -13,14 +16,87 @@ export function createAudioController(prefs) {
   const volLabel = $("#bgm-vol-label");
 
   let hideTimer = null;
+  let audioCtx = null;
+  let gainNode = null;
+  let graphFailed = false;
+  let duckFactor = 1;
 
-  function applyVolume(vol) {
+  function ensureAudioGraph() {
+    if (!audio || graphFailed) return false;
+    if (audioCtx && gainNode) {
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return true;
+    }
+    try {
+      // iOS 17+: allow playback even when hardware Silent switch is toggled on
+      if (navigator.audioSession && "type" in navigator.audioSession) {
+        navigator.audioSession.type = "playback";
+      }
+    } catch {
+      // Ignore unsupported audioSession
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) {
+      graphFailed = true;
+      return false;
+    }
+    try {
+      audioCtx = new AudioCtx();
+      const src = audioCtx.createMediaElementSource(audio);
+      gainNode = audioCtx.createGain();
+      const initial = Math.max(0, Math.min(1, Number(prefs.bgmVolume ?? 0.55))) * duckFactor;
+      gainNode.gain.setValueAtTime(initial, audioCtx.currentTime);
+      src.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      // Keep native element at 1.0 so Web Audio controls volume cleanly without double-scaling
+      audio.volume = 1;
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return true;
+    } catch {
+      graphFailed = true;
+      audioCtx = null;
+      gainNode = null;
+      return false;
+    }
+  }
+
+  function applyGain(target, fadeSec = 0) {
+    const clamped = Math.max(0, Math.min(1, target));
+    if (gainNode && audioCtx) {
+      const now = audioCtx.currentTime;
+      gainNode.gain.cancelScheduledValues(now);
+      if (fadeSec > 0) {
+        gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+        gainNode.gain.linearRampToValueAtTime(clamped, now + fadeSec);
+      } else {
+        gainNode.gain.setValueAtTime(clamped, now);
+      }
+    } else if (audio) {
+      try {
+        audio.volume = clamped;
+      } catch {
+        // Fallback ignored on locked iOS media element before Web Audio init
+      }
+    }
+  }
+
+  function applyVolume(vol, fadeSec = 0) {
     const clamped = Math.max(0, Math.min(1, Number(vol)));
     prefs.bgmVolume = clamped;
-    if (audio) audio.volume = clamped;
+    applyGain(clamped * duckFactor, fadeSec);
     const pct = Math.round(clamped * 100);
     if (slider) slider.value = String(pct);
     if (volLabel) volLabel.textContent = `${pct}%`;
+  }
+
+  function setDucked(isDucked) {
+    duckFactor = isDucked ? GATE_DUCK_FACTOR : 1;
+    const target = Math.max(0, Math.min(1, Number(prefs.bgmVolume ?? 0.55))) * duckFactor;
+    applyGain(target, isDucked ? 0.55 : 0.9);
   }
 
   function syncUI() {
@@ -32,6 +108,8 @@ export function createAudioController(prefs) {
 
   function tryPlay() {
     if (!audio || !prefs.bgmOn) return;
+    ensureAudioGraph();
+    applyGain(Math.max(0, Math.min(1, Number(prefs.bgmVolume ?? 0.55))) * duckFactor, 0);
     const p = audio.play();
     if (p && typeof p.then === "function") {
       p.then(syncUI).catch(syncUI);
@@ -59,7 +137,7 @@ export function createAudioController(prefs) {
   }
 
   function bind() {
-    applyVolume(typeof prefs.bgmVolume === "number" ? prefs.bgmVolume : 0.55);
+    applyVolume(typeof prefs.bgmVolume === "number" ? prefs.bgmVolume : 0.55, 0);
 
     if (audio) {
       audio.addEventListener("play", syncUI);
@@ -74,8 +152,9 @@ export function createAudioController(prefs) {
     if (slider) {
       slider.addEventListener("input", () => {
         showPopover();
+        if (prefs.bgmOn) ensureAudioGraph();
         const vol = Number(slider.value) / 100;
-        applyVolume(vol);
+        applyVolume(vol, 0);
         if (vol === 0 && prefs.bgmOn) {
           prefs.bgmOn = false;
           pause();
@@ -106,7 +185,7 @@ export function createAudioController(prefs) {
         if (Date.now() - lastTouchOpen < 350) return;
         showPopover();
         prefs.bgmOn = !prefs.bgmOn;
-        if (prefs.bgmOn && prefs.bgmVolume <= 0) applyVolume(0.55);
+        if (prefs.bgmOn && prefs.bgmVolume <= 0) applyVolume(0.55, 0);
         savePrefs(prefs);
         if (prefs.bgmOn) {
           tryPlay();
@@ -119,5 +198,5 @@ export function createAudioController(prefs) {
     }
   }
 
-  return { bind, syncUI, tryPlay, pause };
+  return { bind, syncUI, tryPlay, pause, setDucked };
 }

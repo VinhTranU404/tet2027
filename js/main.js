@@ -6,7 +6,7 @@ import { APP_CONFIG, ICON_PATHS } from "./config.js";
 import { GameAPI } from "./api.js";
 import { $, $$, closeModal, escapeHtml, formatVND, loadPrefs, openModal, savePrefs, toast } from "./ui.js";
 import { createEffects } from "./effects.js";
-import { createAudioController } from "./audio.js";
+import { createAudioController } from "./audio.js?v=4";
 import { createLixiGame } from "./lixi.js";
 import { createWheelGame } from "./wheel.js";
 
@@ -454,6 +454,7 @@ function setGateLocked(locked) {
 function forceLockout(message) {
   resetClientSession();
   $$(".modal-backdrop").forEach((m) => { if (!m.hidden) closeModal(m.id); });
+  audio.setDucked(false);
   audio.pause();
   lixiGame.render(false);
   syncUI();
@@ -515,6 +516,7 @@ async function openWelcomeGate(e) {
     prefs.bgmOn = true;
     savePrefs(prefs);
     audio.tryPlay();
+    audio.setDucked(false);
 
     setGateLocked(false);
     welcomeGate.classList.add("is-opening");
@@ -555,12 +557,14 @@ async function openWelcomeGate(e) {
     loadTicker({ force: true });
     startAutoSync();
 
+    audio.setDucked(false);
     setGateLocked(false);
     welcomeGate.classList.add("is-opening");
     effects.launchFireworkShow(4);
     effects.launchConfetti(56);
     setTimeout(() => (welcomeGate.hidden = true), 980);
   } catch (err) {
+    audio.setDucked(false);
     audio.pause();
     labelEl.textContent = prevLabel;
     $("#gate-sub").textContent = "Nhập mã mời dành riêng cho bạn bè để mở cửa đón lộc và phát nhạc xuân";
@@ -601,6 +605,8 @@ function bindEvents() {
         // Best-effort logout
       }
       resetClientSession();
+      audio.setDucked(false);
+      audio.pause();
       codeInput.value = urlCode ? urlCode.trim().toUpperCase() : "";
       setGateMode(false);
       lixiGame.render(false);
@@ -690,6 +696,7 @@ function bindEvents() {
     welcomeGate.classList.remove("is-opening");
     welcomeGate.hidden = false;
     setGateLocked(true);
+    audio.setDucked(true);
     window.scrollTo({ top: 0, behavior: "instant" });
   });
 
