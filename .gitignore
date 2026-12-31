@@ -1,0 +1,16 @@
+# Database & secrets (TUYỆT ĐỐI không đẩy lên GitHub)
+backend/data/
+*.mv.db
+*.trace.db
+.env
+.env.*
+
+# Build outputs
+backend/target/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

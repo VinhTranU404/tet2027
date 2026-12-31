@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Quản Trị Mã Mời — Lộc Xuân Đinh Mùi 2027</title>
+  <link rel="icon" type="image/png" href="../assets/icons/goat-crest.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+  <!-- Admin Key Login Screen -->
+  <div class="admin-auth" id="admin-auth">
+    <form class="auth-card" id="auth-form" autocomplete="off" novalidate>
+      <div class="auth-crest-ring">
+        <img src="../assets/icons/goat-crest.png" alt="Lộc Xuân 2027" width="74" height="74" class="auth-crest" />
+      </div>
+      <span class="kicker">Trang Quản Trị Riêng</span>
+      <h1>Quản Lý Lì Xì 2027</h1>
+      <p>Nhập <code>X-Admin-Key</code> để cấp mã mời, điều chỉnh quỹ và trao lì xì cho bạn bè.</p>
+
+      <input
+        type="password"
+        id="admin-key-input"
+        placeholder="Nhập Admin Key quản trị"
+        maxlength="128"
+        required
+      />
+      <p class="auth-error" id="auth-error" role="alert" hidden></p>
+
+      <button type="submit" class="btn btn-gold btn-block btn-shimmer" id="auth-submit-btn">
+        Đăng nhập quản trị
+      </button>
+      <a href="../index.html" class="back-link">← Về trang chơi game</a>
+    </form>
+  </div>
+
+  <!-- Main Admin Dashboard -->
+  <div class="admin-app" id="admin-app" hidden>
+    <header class="admin-header">
+      <div class="container header-row">
+        <a href="../index.html" class="brand" title="Về trang chơi game">
+          <img src="../assets/icons/goat-crest.png" alt="" width="40" height="40" />
+          <div>
+            <strong>Lộc Xuân 2027</strong>
+            <small>Quản trị lì xì</small>
+          </div>
+        </a>
+
+        <div class="header-right">
+          <span class="live-chip" title="Tự động đồng bộ mỗi 4 giây">
+            <span class="live-dot" aria-hidden="true"></span>
+            Tự đồng bộ
+          </span>
+          <div class="header-btns">
+            <button type="button" class="btn btn-gold btn-sm header-create-btn" id="open-create-btn">+ Cấp mã mời</button>
+            <button type="button" class="btn btn-outline btn-sm" id="export-csv-btn">Xuất CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" id="refresh-btn">Làm mới</button>
+            <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <!-- KPI Row -->
+      <section class="kpi-grid" aria-label="Tổng quan phát lì xì">
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap">
+            <img src="../assets/icons/goat-crest.png" alt="" width="28" height="28" />
+          </div>
+          <div class="kpi-body">
+            <span>Khách mời</span>
+            <strong id="kpi-total">0</strong>
+            <small class="kpi-sub" id="kpi-guests-sub">Đã cấp mã</small>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap">
+            <img src="../assets/icons/lixi.png" alt="" width="28" height="28" />
+          </div>
+          <div class="kpi-body">
+            <span>Hái Lộc Lì Xì</span>
+            <strong id="kpi-lixi">0/0</strong>
+            <small class="kpi-sub">Lượt đã mở bao</small>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap">
+            <img src="../assets/icons/wheel.png" alt="" width="28" height="28" />
+          </div>
+          <div class="kpi-body">
+            <span>Vòng Quay</span>
+            <strong id="kpi-wheel">0/0</strong>
+            <small class="kpi-sub">Lượt đã quay</small>
+          </div>
+        </div>
+
+        <div class="kpi-card is-gold">
+          <div class="kpi-icon-wrap">
+            <img src="../assets/icons/ingot.png" alt="" width="30" height="30" />
+          </div>
+          <div class="kpi-body">
+            <span>Còn cần trao</span>
+            <strong id="kpi-payout">0đ</strong>
+            <small class="kpi-sub" id="kpi-paid-sub">Đã trao: 0đ (0/0)</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- Unified Budget & Guests Control Bar -->
+      <section class="panel budget-panel" id="budget-card" aria-label="Quản lý ngân sách lì xì">
+        <div class="budget-top">
+          <div class="budget-title-group">
+            <span class="budget-kicker">Quỹ Lì Xì Xuân 2027</span>
+            <div class="budget-main-line">
+              <strong id="budget-summary">0đ / 2.000.000đ</strong>
+              <span class="budget-pct-pill" id="budget-pct-pill">0%</span>
+            </div>
+            <p class="budget-meta" id="budget-remaining">Còn lại: 2.000.000đ</p>
+          </div>
+
+          <div class="budget-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="edit-guests-btn">Số người dự kiến: Tự động</button>
+            <button type="button" class="btn btn-soft-gold btn-sm" id="edit-budget-btn">Chỉnh ngân sách</button>
+          </div>
+        </div>
+
+        <div class="budget-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-track">
+          <div class="budget-fill" id="budget-fill" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- Invites & Payout Table -->
+      <section class="panel table-panel">
+        <div class="table-toolbar">
+          <div class="panel-title">
+            <img src="../assets/icons/coin.png" alt="" width="28" height="28" />
+            <div>
+              <h2>Danh Sách &amp; Trao Giải</h2>
+              <p class="panel-sub" id="table-count-sub">Đang hiển thị 0 khách mời</p>
+            </div>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="filter-pills" role="group" aria-label="Lọc trạng thái">
+              <button type="button" class="filter-btn is-active" data-filter="all">Tất cả <span class="filter-count" id="count-all">0</span></button>
+              <button type="button" class="filter-btn" data-filter="unpaid">Chưa trao <span class="filter-count" id="count-unpaid">0</span></button>
+              <button type="button" class="filter-btn" data-filter="played">Đã chơi <span class="filter-count" id="count-played">0</span></button>
+              <button type="button" class="filter-btn" data-filter="pending">Chưa chơi <span class="filter-count" id="count-pending">0</span></button>
+            </div>
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16.5" y2="16.5" />
+              </svg>
+              <input type="search" id="search-input" class="search-input" placeholder="Tìm tên hoặc mã..." maxlength="80" />
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll" id="table-scroll">
+          <table class="invite-table">
+            <thead>
+              <tr>
+                <th>Khách mời &amp; lời chúc</th>
+                <th>Mã mời</th>
+                <th>Kết quả chơi</th>
+                <th>Tổng tiền</th>
+                <th>Ảnh QR</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="invite-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create Invite Slide-over Drawer -->
+  <div class="drawer-backdrop" id="create-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <aside class="drawer-panel">
+      <div class="drawer-head">
+        <div class="panel-title">
+          <img src="../assets/icons/lixi.png" alt="" width="30" height="30" />
+          <div>
+            <span class="kicker">Mời Bạn Bè</span>
+            <h2 id="drawer-title">Cấp Mã Mời Mới</h2>
+          </div>
+        </div>
+        <button type="button" class="qr-close drawer-close" id="drawer-close-btn" aria-label="Đóng">×</button>
+      </div>
+
+      <p class="drawer-desc">Tạo xong hệ thống sẽ <strong>tự động copy link riêng</strong> để bạn dán gửi thẳng qua Zalo / Messenger.</p>
+
+      <form class="drawer-form" id="create-form" autocomplete="off" novalidate>
+        <label class="field">
+          <span>Tên bạn bè *</span>
+          <input type="text" id="new-guest-name" placeholder="VD: Trần Anh Vinh" minlength="2" maxlength="80" required />
+        </label>
+
+        <label class="field">
+          <span>Mã mời riêng *</span>
+          <div class="code-input-wrap">
+            <input
+              type="text"
+              id="new-code"
+              placeholder="VD: VINH-8K2P"
+              minlength="3"
+              maxlength="32"
+              pattern="[A-Za-z0-9_\-]{3,32}"
+              title="Từ 3 đến 32 ký tự: chữ không dấu, số, dấu '-' hoặc '_'"
+              required
+            />
+            <button type="button" class="btn btn-outline btn-sm" id="gen-code-btn">Tạo ngẫu nhiên</button>
+          </div>
+          <small class="field-hint">3–32 ký tự: chữ không dấu, số, dấu <code>-</code> hoặc <code>_</code>.</small>
+        </label>
+
+        <div class="drawer-actions">
+          <button type="button" class="btn btn-outline" id="drawer-cancel-btn">Hủy</button>
+          <button type="submit" class="btn btn-gold create-submit" id="create-submit-btn">+ Tạo &amp; Copy link</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Shared Floating Overflow Menu (prevents clipping inside scroll containers) -->
+  <div class="more-menu" id="floating-menu" role="menu" hidden></div>
+
+  <!-- Budget / Expected Guests Modal -->
+  <div class="qr-backdrop" id="config-modal" role="dialog" aria-modal="true" aria-labelledby="config-title" hidden>
+    <div class="qr-card config-card">
+      <button type="button" class="qr-close" id="config-close-btn" aria-label="Đóng">×</button>
+      <span class="kicker">Thiết Lập Quỹ Lì Xì</span>
+      <h3 id="config-title">Ngân Sách &amp; Số Người Dự Kiến</h3>
+      <form class="config-form" id="config-form" autocomplete="off" novalidate>
+        <label class="field">
+          <span>Ngân sách tổng (VNĐ)</span>
+          <input type="text" id="config-budget-input" inputmode="numeric" placeholder="VD: 2000000" />
+        </label>
+        <label class="field">
+          <span>Số người dự kiến mời (0 = tự động)</span>
+          <input type="number" id="config-guests-input" min="0" max="5000" step="1" placeholder="VD: 15" />
+        </label>
+        <div class="config-preview" id="config-preview"></div>
+        <div class="qr-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="config-cancel-btn">Hủy</button>
+          <button type="submit" class="btn btn-gold btn-sm" id="config-save-btn">Lưu cấu hình</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- VietQR Payout Modal -->
+  <div class="qr-backdrop" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title" hidden>
+    <div class="qr-card">
+      <button type="button" class="qr-close" id="qr-close-btn" aria-label="Đóng">×</button>
+      <span class="kicker">Ảnh QR Nhận Lì Xì</span>
+      <h3 id="qr-title">Trao lì xì</h3>
+      <div class="qr-status-pill" id="qr-status-pill" hidden></div>
+      <div class="qr-img-wrap">
+        <img id="qr-img" src="" alt="Ảnh QR nhận lì xì" />
+      </div>
+      <button type="button" class="qr-toggle-orig" id="qr-toggle-orig-btn" hidden>Xem ảnh gốc bạn bè gửi</button>
+      <div class="qr-meta" id="qr-meta"></div>
+      <div class="qr-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="qr-copy-note-btn">Copy nội dung</button>
+        <button type="button" class="btn btn-gold btn-sm" id="qr-mark-paid-btn">Đánh dấu đã trao</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div class="qr-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="qr-card confirm-card">
+      <button type="button" class="qr-close" id="confirm-close-btn" aria-label="Đóng">×</button>
+      <span class="kicker" id="confirm-kicker">Xác Nhận Thao Tác</span>
+      <h3 id="confirm-title">Bạn chắc chắn chứ?</h3>
+      <p class="confirm-desc" id="confirm-desc"></p>
+      <div class="qr-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="confirm-cancel-btn">Hủy</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirm-ok-btn">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-root" id="toast-root" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script type="module" src="../js/admin.js"></script>
+</body>
+</html>
