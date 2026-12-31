@@ -7,8 +7,8 @@ import { GameAPI } from "./api.js";
 import { $, $$, closeModal, escapeHtml, formatVND, loadPrefs, openModal, savePrefs, toast } from "./ui.js";
 import { createEffects } from "./effects.js";
 import { createAudioController } from "./audio.js?v=4";
-import { createLixiGame } from "./lixi.js";
-import { createWheelGame } from "./wheel.js";
+import { createLixiGame } from "./lixi.js?v=7";
+import { createWheelGame } from "./wheel.js?v=7";
 
 const STATE_POLL_MS = 5000;
 
@@ -62,11 +62,42 @@ function getNextAction() {
   return { type: "qr", label: "Gửi ảnh QR nhận lộc →" };
 }
 
+let revealCountRaf = 0;
+
+function animateRevealValue(targetAmount) {
+  const el = $("#reveal-value");
+  if (!el) return;
+  if (revealCountRaf) {
+    cancelAnimationFrame(revealCountRaf);
+    revealCountRaf = 0;
+  }
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (targetAmount <= 0 || reduceMotion) {
+    el.textContent = targetAmount > 0 ? formatVND(targetAmount) : "Chúc Mừng Năm Mới";
+    return;
+  }
+  const duration = 740;
+  const startTime = performance.now();
+  function frame(now) {
+    const t = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const current = Math.round(targetAmount * eased);
+    el.textContent = formatVND(current);
+    if (t < 1) {
+      revealCountRaf = requestAnimationFrame(frame);
+    } else {
+      el.textContent = formatVND(targetAmount);
+      revealCountRaf = 0;
+    }
+  }
+  el.textContent = formatVND(0);
+  revealCountRaf = requestAnimationFrame(frame);
+}
+
 function showRevealModal(result) {
   const wonMoney = Number(result.amount || 0) > 0;
   $("#reveal-source").textContent = result.source;
   $("#reveal-img").src = ICON_PATHS[result.icon] || ICON_PATHS.lixi;
-  $("#reveal-value").textContent = wonMoney ? formatVND(result.amount) : "Chúc Mừng Năm Mới";
   $("#reveal-couplet").textContent = result.couplet;
   $("#reveal-title").textContent = !wonMoney
     ? "Lộc Tinh Thần Đầu Năm!"
@@ -76,6 +107,7 @@ function showRevealModal(result) {
   $("#reveal-wish").textContent = result.wish;
   $("#reveal-cta-btn").textContent = getNextAction().label;
   openModal("reveal-modal");
+  animateRevealValue(wonMoney ? Number(result.amount) : 0);
 }
 
 function handleReward(result) {
@@ -320,7 +352,14 @@ function updateCountdown() {
   $("#cd-days").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
   $("#cd-hours").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
   $("#cd-mins").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
-  $("#cd-secs").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+  const secsEl = $("#cd-secs");
+  const nextSecs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+  if (secsEl.textContent !== nextSecs) {
+    secsEl.textContent = nextSecs;
+    secsEl.classList.remove("is-tick");
+    void secsEl.offsetWidth;
+    secsEl.classList.add("is-tick");
+  }
 }
 
 function renderTicker(items = []) {

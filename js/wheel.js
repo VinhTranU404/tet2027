@@ -141,16 +141,34 @@ export function createWheelGame({ api, getGameState, onReward, onSync, onAuthRev
     const endAngle = startAngle + delta;
     const duration = 4200;
     const startTime = performance.now();
+    const pointerEl = $(".wheel-pointer");
+    let lastTickIdx = -1;
+    let tickTimer = null;
 
     function step(now) {
       const t = Math.min(1, (now - startTime) / duration);
       const eased = 1 - Math.pow(1 - t, 3.6);
       angle = startAngle + (endAngle - startAngle) * eased;
       draw(angle);
+
+      if (pointerEl) {
+        const norm = (((-angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const curIdx = Math.floor(norm / arc);
+        if (curIdx !== lastTickIdx) {
+          lastTickIdx = curIdx;
+          pointerEl.classList.remove("is-tick");
+          void pointerEl.offsetWidth;
+          pointerEl.classList.add("is-tick");
+          if (tickTimer) clearTimeout(tickTimer);
+          tickTimer = setTimeout(() => pointerEl.classList.remove("is-tick"), 130);
+        }
+      }
+
       if (t < 1) {
         requestAnimationFrame(step);
       } else {
         spinning = false;
+        if (pointerEl) pointerEl.classList.remove("is-tick");
         onReward(result);
       }
     }

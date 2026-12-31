@@ -18,10 +18,11 @@ export function createLixiGame({ api, getGameState, onReward, onAuthRevoked }) {
     const pickedAmt = gs.results?.lixi?.amount;
 
     grid.innerHTML = "";
-    order.forEach((face) => {
+    order.forEach((face, idx) => {
       const btn = document.createElement("button");
       const isPicked = done && pickedWord === face.word;
       btn.type = "button";
+      btn.style.setProperty("--stagger", String(idx));
       btn.className =
         "lixi-card" +
         (animate ? " is-shuffling" : "") +

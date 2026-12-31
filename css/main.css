@@ -400,6 +400,13 @@ body::before {
   font-variant-numeric: tabular-nums;
   color: var(--gold-100);
 }
+#cd-secs.is-tick {
+  animation: cdSecTick 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes cdSecTick {
+  0% { transform: translateY(-3px) scale(1.08); color: #fffdf0; }
+  100% { transform: translateY(0) scale(1); color: var(--gold-100); }
+}
 
 .cd-box span {
   display: block;
@@ -426,6 +433,21 @@ body::before {
   transform-style: preserve-3d;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
   will-change: transform;
+}
+.hero-frame::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  border-radius: 42px;
+  background: radial-gradient(circle at 50% 45%, rgba(245, 204, 102, 0.28), rgba(217, 119, 6, 0.08) 54%, transparent 74%);
+  filter: blur(22px);
+  z-index: -1;
+  pointer-events: none;
+  animation: heroHaloPulse 5.8s ease-in-out infinite;
+}
+@keyframes heroHaloPulse {
+  0%, 100% { opacity: 0.68; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.04); }
 }
 
 .frame-ornament {
@@ -693,6 +715,21 @@ body::before {
 .tab-done[hidden] { display: none; }
 
 /* Ornate Framed Panel */
+.games-section {
+  position: relative;
+}
+.games-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(980px, 100%);
+  height: 360px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(245, 204, 102, 0.14), transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+}
 .game-panel {
   position: relative;
   background: var(--lacquer-card);
@@ -784,6 +821,12 @@ body::before {
   color: var(--gold-100);
   box-shadow: 0 12px 28px rgba(18, 1, 4, 0.4), inset 0 1px 0 rgba(255, 236, 179, 0.24);
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.26s ease, box-shadow 0.26s ease;
+  animation: lixiEnter 0.44s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--stagger, 0) * 45ms);
+}
+@keyframes lixiEnter {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .lixi-card::before {
@@ -943,8 +986,17 @@ body::before {
   top: 0;
   left: 50%;
   transform: translateX(-50%);
+  transform-origin: 50% 28%;
   z-index: 6;
   filter: drop-shadow(0 6px 12px rgba(18, 1, 4, 0.65));
+}
+.wheel-pointer.is-tick {
+  animation: pointerTick 0.13s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes pointerTick {
+  0% { transform: translateX(-50%) rotate(0deg); }
+  45% { transform: translateX(-50%) rotate(-15deg); }
+  100% { transform: translateX(-50%) rotate(0deg); }
 }
 
 .wheel-rim {
@@ -977,6 +1029,13 @@ body::before {
   justify-content: center;
   line-height: 1.12;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.wheel-spin-btn:not(:disabled):not(.is-done) {
+  animation: spinBtnPulse 2.6s ease-in-out infinite;
+}
+@keyframes spinBtnPulse {
+  0%, 100% { box-shadow: 0 10px 28px rgba(18, 1, 4, 0.62), 0 0 0 0 rgba(245, 212, 126, 0.45), inset 0 2px 6px rgba(255, 224, 130, 0.42); }
+  50% { box-shadow: 0 10px 28px rgba(18, 1, 4, 0.62), 0 0 0 10px rgba(245, 212, 126, 0), inset 0 2px 6px rgba(255, 224, 130, 0.56); }
 }
 
 .wheel-spin-btn span { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; letter-spacing: 0.05em; }
@@ -1243,7 +1302,37 @@ body::before {
   cursor: pointer;
 }
 
-.reveal-showcase { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px auto 14px; }
+.reveal-showcase {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px auto 14px;
+}
+.reveal-showcase::before {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 232, 148, 0.26) 0deg 10deg,
+    transparent 10deg 22.5deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 18%, rgba(0, 0, 0, 0.5) 54%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 18%, rgba(0, 0, 0, 0.5) 54%, transparent 72%);
+  animation: revealSunburst 18s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+.reveal-main-img,
+.reveal-flower { position: relative; z-index: 1; }
+@keyframes revealSunburst {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
 .reveal-main-img { width: 128px; height: 128px; object-fit: contain; filter: drop-shadow(0 14px 28px rgba(14, 1, 3, 0.65)); animation: gentleBounce 2.8s ease-in-out infinite; }
 .reveal-flower { width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(240, 201, 105, 0.35)); }
 .reveal-flower.f-left { transform: rotate(-16deg) translateY(16px); }
