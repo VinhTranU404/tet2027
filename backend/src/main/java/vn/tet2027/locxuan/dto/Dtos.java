@@ -22,7 +22,8 @@ public final class Dtos {
 
     public record EnterResponse(
         boolean ok,
-        String guestName
+        String guestName,
+        String sessionToken
     ) {}
 
     public record OpenLixiRequest(

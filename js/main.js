@@ -434,6 +434,7 @@ function switchGameTab(key) {
 
 function resetClientSession() {
   stopAutoSync();
+  GameAPI.clearSessionToken();
   lastStateHash = "";
   lastFeedHash = "";
   lastPayoutHash = "";
@@ -822,6 +823,7 @@ async function boot() {
     if (err?.data?.code === "INVITE_LOCKED") {
       forceLockout(err.message);
     } else {
+      GameAPI.clearSessionToken();
       stopAutoSync();
       lastStateHash = "";
       lastFeedHash = "";

@@ -4,17 +4,42 @@
 
 import { APP_CONFIG } from "./config.js";
 
+const TOKEN_KEY = "loc_xuan_2027_session_token";
+let memoryToken = "";
+
+function readToken() {
+  if (memoryToken) return memoryToken;
+  try {
+    return localStorage.getItem(TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function writeToken(token) {
+  memoryToken = token || "";
+  try {
+    if (memoryToken) localStorage.setItem(TOKEN_KEY, memoryToken);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Ignore storage errors (private mode / strict webviews)
+  }
+}
+
 async function request(path, options = {}) {
   const url = `${APP_CONFIG.API_BASE_URL}${path}`;
+  const token = readToken();
+  const headers = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers || {})
+  };
   let res;
   try {
     res = await fetch(url, {
       credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        ...(options.headers || {})
-      },
-      ...options
+      ...options,
+      headers
     });
   } catch {
     const err = new Error("Không kết nối được máy chủ. Vui lòng thử lại sau ít phút.");
@@ -32,13 +57,25 @@ async function request(path, options = {}) {
 }
 
 export const GameAPI = {
-  enter(inviteCode) {
-    const code = String(inviteCode || "").trim().toUpperCase();
-    return request("/auth/enter", { method: "POST", body: JSON.stringify({ inviteCode: code }) });
+  clearSessionToken() {
+    writeToken("");
   },
 
-  logout() {
-    return request("/auth/logout", { method: "POST" });
+  async enter(inviteCode) {
+    const code = String(inviteCode || "").trim().toUpperCase();
+    const data = await request("/auth/enter", { method: "POST", body: JSON.stringify({ inviteCode: code }) });
+    if (data?.sessionToken) {
+      writeToken(data.sessionToken);
+    }
+    return data;
+  },
+
+  async logout() {
+    try {
+      return await request("/auth/logout", { method: "POST" });
+    } finally {
+      writeToken("");
+    }
   },
 
   getState() {

@@ -1070,7 +1070,7 @@ body::before {
   background: var(--lacquer-inset);
   color: var(--gold-100);
   font-family: var(--font-ui);
-  font-size: 0.9rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 .payout-wish-field textarea::placeholder { color: rgba(255, 226, 174, 0.45); }
@@ -1307,7 +1307,7 @@ body::before {
   border: 1.5px solid var(--gold-line-strong);
   background: rgba(34, 3, 7, 0.72);
   color: var(--gold-100);
-  font-size: 0.96rem;
+  font-size: 1rem;
   font-weight: 700;
   text-align: center;
   letter-spacing: 0.08em;

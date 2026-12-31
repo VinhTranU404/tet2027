@@ -14,4 +14,16 @@ final class RequestUtils {
         String ip = req.getRemoteAddr();
         return (ip == null || ip.isBlank()) ? "unknown" : ip;
     }
+
+    static String extractBearerToken(HttpServletRequest req) {
+        String header = req.getHeader("Authorization");
+        if (header == null || header.length() < 8) {
+            return null;
+        }
+        if (header.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            String token = header.substring(7).trim();
+            return token.isEmpty() ? null : token;
+        }
+        return null;
+    }
 }

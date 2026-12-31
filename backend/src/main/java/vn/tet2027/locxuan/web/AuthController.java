@@ -14,6 +14,7 @@ import vn.tet2027.locxuan.entity.GuestInvite;
 import vn.tet2027.locxuan.exception.ApiException;
 import vn.tet2027.locxuan.service.AuthRateLimiter;
 import vn.tet2027.locxuan.service.GameService;
+import vn.tet2027.locxuan.service.GuestSessionService;
 
 import java.util.Map;
 
@@ -25,10 +26,16 @@ public class AuthController {
 
     private final GameService gameService;
     private final AuthRateLimiter rateLimiter;
+    private final GuestSessionService guestSessionService;
 
-    public AuthController(GameService gameService, AuthRateLimiter rateLimiter) {
+    public AuthController(
+        GameService gameService,
+        AuthRateLimiter rateLimiter,
+        GuestSessionService guestSessionService
+    ) {
         this.gameService = gameService;
         this.rateLimiter = rateLimiter;
+        this.guestSessionService = guestSessionService;
     }
 
     @PostMapping("/enter")
@@ -51,7 +58,9 @@ public class AuthController {
             }
             HttpSession session = httpReq.getSession(true);
             session.setAttribute(SESSION_INVITE_ID, invite.getId());
-            return new EnterResponse(true, invite.getGuestName());
+
+            String token = guestSessionService.createSession(invite.getId());
+            return new EnterResponse(true, invite.getGuestName(), token);
         } catch (ApiException ex) {
             if (ex.getStatus() == HttpStatus.UNAUTHORIZED) {
                 rateLimiter.recordFailure(ip);
@@ -62,6 +71,10 @@ public class AuthController {
 
     @PostMapping("/logout")
     public Map<String, Boolean> logout(HttpServletRequest httpReq) {
+        String bearer = RequestUtils.extractBearerToken(httpReq);
+        if (bearer != null) {
+            guestSessionService.revokeByToken(bearer);
+        }
         HttpSession session = httpReq.getSession(false);
         if (session != null) {
             session.invalidate();

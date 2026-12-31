@@ -37,6 +37,7 @@ public class GameService {
     private final GuestInviteRepository repository;
     private final PrizeService prizeService;
     private final BudgetService budgetService;
+    private final GuestSessionService guestSessionService;
     private final TransactionTemplate transactionTemplate;
     private final Object payoutLock = new Object();
 
@@ -44,11 +45,13 @@ public class GameService {
         GuestInviteRepository repository,
         PrizeService prizeService,
         BudgetService budgetService,
+        GuestSessionService guestSessionService,
         TransactionTemplate transactionTemplate
     ) {
         this.repository = repository;
         this.prizeService = prizeService;
         this.budgetService = budgetService;
+        this.guestSessionService = guestSessionService;
         this.transactionTemplate = transactionTemplate;
     }
 
@@ -282,6 +285,9 @@ public class GameService {
             .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Không tìm thấy mã mời."));
         if (req.active() != null) {
             g.setActive(req.active());
+            if (!req.active()) {
+                guestSessionService.revokeAllForInvite(id);
+            }
         }
         if (req.payoutPaid() != null) {
             g.setPayoutPaid(req.payoutPaid());
@@ -303,6 +309,7 @@ public class GameService {
         if (!repository.existsById(id)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Không tìm thấy mã mời.");
         }
+        guestSessionService.revokeAllForInvite(id);
         repository.deleteById(id);
     }
 
