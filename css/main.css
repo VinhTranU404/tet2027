@@ -495,6 +495,14 @@ body::before {
   animation: none;
 }
 .ticker-item { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ticker-track.is-static .ticker-item {
+  white-space: normal;
+  text-align: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  line-height: 1.45;
+}
 .ticker-item strong { color: var(--gold-100); }
 
 @keyframes marquee {
@@ -1081,7 +1089,11 @@ body::before {
 .payout-footer small { font-size: 0.78rem; color: var(--text-muted); }
 @media (max-width: 640px) {
   .payout-card { padding: 18px 16px; }
+  .payout-qr-field { justify-content: center; }
+  .payout-qr-drop { flex: 1 1 100%; }
+  .payout-qr-preview-wrap { margin-inline: auto; }
   .payout-footer { flex-direction: column; align-items: stretch; }
+  .prize-range { border-radius: 18px; padding: 10px 14px; text-align: center; font-size: 0.86rem; }
 }
 
 /* =====================================================================
@@ -1113,7 +1125,9 @@ body::before {
   backdrop-filter: blur(8px);
   display: grid;
   place-items: center;
-  padding: 18px;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-backdrop[hidden] { display: none; }
@@ -1223,11 +1237,15 @@ body::before {
 .welcome-gate {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   z-index: 200;
   display: grid;
   place-items: center;
-  padding: 24px;
-  overflow: hidden;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .welcome-gate[hidden] { display: none; }
@@ -1437,7 +1455,7 @@ body::before {
   .gate-btn { padding: 13px 24px; font-size: 0.95rem; }
 
   .bgm-popover { right: -46px; min-width: 156px; }
-  .toast-root { left: 14px; right: 14px; bottom: 14px; }
+  .toast-root { left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
   .toast { text-align: center; font-size: 0.84rem; }
   .site-footer { padding: 24px 0 calc(24px + env(safe-area-inset-bottom)); }
 }

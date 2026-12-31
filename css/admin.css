@@ -52,9 +52,12 @@ body {
 /* Auth Screen */
 .admin-auth {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .admin-auth[hidden],
@@ -396,8 +399,17 @@ body {
 .search-wrap svg { position: absolute; left: 13px; color: var(--text-muted); pointer-events: none; }
 .search-input { width: 220px; border-radius: 999px; padding: 8px 14px 8px 36px; font-size: 0.86rem; }
 
+.mobile-scroll-hint {
+  display: none;
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
 .table-scroll {
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
   max-height: clamp(340px, calc(100vh - 340px), 680px);
   border-radius: 18px;
   border: 1px solid rgba(240, 201, 105, 0.18);
@@ -573,7 +585,9 @@ body {
   z-index: 90;
   display: grid;
   place-items: center;
-  padding: 18px;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: rgba(16, 2, 4, 0.78);
   backdrop-filter: blur(10px);
 }
@@ -678,6 +692,13 @@ body {
 @media (max-width: 980px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .table-scroll { max-height: none; }
+  .mobile-scroll-hint { display: block; }
+}
+
+@media (max-width: 720px) {
+  .auth-card input,
+  .field input,
+  .search-input { font-size: 1rem; }
 }
 
 @media (max-width: 600px) {
@@ -685,9 +706,16 @@ body {
   .panel { padding: 18px 16px; border-radius: 20px; }
   .kpi-grid { grid-template-columns: 1fr; }
   .kpi-card { padding: 14px 16px; }
+  .filter-pills { border-radius: 16px; width: 100%; justify-content: center; }
   .search-wrap, .search-input { width: 100%; }
   .code-input-wrap { flex-direction: column; }
-  .header-right { width: 100%; justify-content: space-between; }
+  .header-right { width: 100%; }
+  .header-btns { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .header-btns .btn { width: 100%; padding-inline: 10px; }
   .live-chip { display: none; }
-  .drawer-panel { padding: 22px 18px; }
+  .drawer-panel {
+    padding: max(22px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+  }
+  .toast-root { left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .toast { text-align: center; }
 }
