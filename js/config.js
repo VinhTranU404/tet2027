@@ -3,8 +3,14 @@
    Đổi API_BASE_URL khi deploy Spring Boot thật.
    ===================================================================== */
 
+const isLocalHost =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1";
+
 export const APP_CONFIG = {
-  API_BASE_URL: "http://localhost:8080/api/v1",
+  API_BASE_URL: isLocalHost
+    ? "http://localhost:8080/api/v1"
+    : "https://locxuan-2027.onrender.com/api/v1",
   UI_PREFS_KEY: "loc_xuan_2027_ui_prefs",
   TET_TARGET_ISO: "2027-02-06T00:00:00+07:00",
   BGM_AUTO_HIDE_MS: 3000,
