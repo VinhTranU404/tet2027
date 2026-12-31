@@ -63,12 +63,16 @@ function getNextAction() {
 }
 
 function showRevealModal(result) {
+  const wonMoney = Number(result.amount || 0) > 0;
   $("#reveal-source").textContent = result.source;
   $("#reveal-img").src = ICON_PATHS[result.icon] || ICON_PATHS.lixi;
-  $("#reveal-value").textContent = formatVND(result.amount);
+  $("#reveal-value").textContent = wonMoney ? formatVND(result.amount) : "Chúc Mừng Năm Mới";
   $("#reveal-couplet").textContent = result.couplet;
-  $("#reveal-title").textContent =
-    result.amount >= 200000 ? "Đại Lộc Đinh Mùi! Quá rực rỡ!" : "Chúc mừng bạn đã trúng lộc!";
+  $("#reveal-title").textContent = !wonMoney
+    ? "Lộc Tinh Thần Đầu Năm!"
+    : result.amount >= 200000
+      ? "Đại Lộc Đinh Mùi! Quá rực rỡ!"
+      : "Chúc mừng bạn đã trúng lộc!";
   $("#reveal-wish").textContent = result.wish;
   $("#reveal-cta-btn").textContent = getNextAction().label;
   openModal("reveal-modal");
@@ -230,15 +234,18 @@ function syncPayoutCard() {
   const completedAll = lixiDone && wheelDone;
   const shouldShowQr = isAuthenticated && completedAll && Number(gameState.balance || 0) > 0;
 
-  // Progress guidance strip when authenticated & not yet finished both games
-  const shouldShowProgress = isAuthenticated && !completedAll;
+  // Progress guidance strip when authenticated & not yet finished both games (or finished with 0đ)
+  const shouldShowProgress = isAuthenticated && (!completedAll || Number(gameState.balance || 0) <= 0);
   progress.hidden = !shouldShowProgress;
   if (shouldShowProgress) {
     const pill = $("#progress-pill");
     const text = $("#progress-text");
     const cta = $("#progress-cta-btn");
     pill.textContent = `${doneCount}/2`;
-    if (doneCount === 0) {
+    if (completedAll) {
+      text.innerHTML = "Bạn đã hoàn thành cả <strong>2 mini game</strong> — chúc bạn năm mới Đinh Mùi 2027 an khang thịnh vượng!";
+      cta.hidden = true;
+    } else if (doneCount === 0) {
       text.innerHTML = "Chơi đủ cả <strong>2 mini game</strong> để mở khóa gửi ảnh QR nhận lì xì.";
       cta.hidden = true;
     } else if (lixiDone) {
@@ -279,6 +286,12 @@ function syncPayoutCard() {
   $("#payout-qr-drop").classList.toggle("is-disabled", paid);
   saveBtn.hidden = paid;
   saveBtn.textContent = info?.qrImage ? "Cập nhật ảnh QR & lời chúc" : "Gửi ảnh QR nhận lộc";
+  const footerNote = $("#payout-footer-note");
+  if (footerNote) {
+    footerNote.textContent = paid
+      ? "Lì xì đã được trao xong — thông tin ảnh QR đã được khóa an toàn."
+      : "Ảnh QR được bảo mật, chỉ người tổ chức thấy trong trang quản trị.";
+  }
 
   if (paid) {
     badge.hidden = false;
@@ -358,6 +371,8 @@ async function syncFromServer() {
   syncing = true;
   try {
     const fresh = await GameAPI.getState();
+    const prevPaid = Boolean(gameState.payoutPaid);
+    const prevHadPlayed = Boolean(gameState.played?.lixi || gameState.played?.wheel);
     const prevLixiKey = JSON.stringify({ played: gameState.played?.lixi, res: gameState.results?.lixi });
     const nextHash = JSON.stringify(fresh);
     if (nextHash !== lastStateHash) {
@@ -369,6 +384,13 @@ async function syncFromServer() {
       }
       setGateMode(true, gameState.guestName || "");
       syncUI();
+
+      if (!prevPaid && fresh.payoutPaid && Number(fresh.balance || 0) > 0) {
+        toast(`Người tổ chức đã trao lì xì ${formatVND(fresh.balance)} cho bạn — Chúc mừng năm mới!`);
+        effects.launchConfetti(48);
+      } else if (prevHadPlayed && !fresh.played?.lixi && !fresh.played?.wheel) {
+        toast("Người tổ chức đã làm mới lượt chơi cho bạn — vào chơi lại nhé!");
+      }
     }
     await loadTicker();
   } catch (err) {
@@ -510,6 +532,12 @@ async function openWelcomeGate(e) {
   audio.tryPlay();
 
   enterBtn.disabled = true;
+  const labelEl = $("#enter-gate-label");
+  const prevLabel = labelEl.textContent;
+  labelEl.textContent = "Đang mở cửa...";
+  const slowTimer = setTimeout(() => {
+    $("#gate-sub").textContent = "Máy chủ đang khởi động, bạn đợi thêm chút nhé (~30 giây)...";
+  }, 5000);
   try {
     const entered = await GameAPI.enter(code);
     gameState = await GameAPI.getState();
@@ -528,11 +556,14 @@ async function openWelcomeGate(e) {
     setTimeout(() => (welcomeGate.hidden = true), 980);
   } catch (err) {
     audio.pause();
+    labelEl.textContent = prevLabel;
+    $("#gate-sub").textContent = "Nhập mã mời dành riêng cho bạn bè để mở cửa đón lộc và phát nhạc xuân";
     errorEl.textContent = err.message || "Mã mời không hợp lệ.";
     errorEl.hidden = false;
     codeInput.classList.add("is-error");
     codeInput.focus();
   } finally {
+    clearTimeout(slowTimer);
     enterBtn.disabled = false;
   }
 }
@@ -570,6 +601,7 @@ function bindEvents() {
       syncUI();
       renderTicker([]);
       codeInput.focus();
+      toast("Đã đăng xuất mã mời hiện tại.");
     });
   }
 
@@ -636,6 +668,7 @@ function bindEvents() {
     prefs.fireworksOn = !prefs.fireworksOn;
     savePrefs(prefs);
     syncUI();
+    toast(prefs.fireworksOn ? "Đã bật pháo hoa nền." : "Đã tắt pháo hoa nền.");
     if (prefs.fireworksOn) effects.burstHeroSample();
   });
 
@@ -643,6 +676,7 @@ function bindEvents() {
     prefs.petalsOn = !prefs.petalsOn;
     savePrefs(prefs);
     syncUI();
+    toast(prefs.petalsOn ? "Đã bật hoa mai rơi." : "Đã tắt hoa mai rơi.");
   });
 
   $("#replay-gate-btn").addEventListener("click", () => {
@@ -690,13 +724,19 @@ function bindEvents() {
       e.target.value = "";
       return;
     }
+    const dropBtn = $("#payout-qr-drop .payout-qr-btn");
+    const origDropText = dropBtn ? dropBtn.textContent : "";
+    if (dropBtn) dropBtn.textContent = "Đang xử lý ảnh QR...";
     try {
       pendingQrDataUrl = await compressQrImage(file);
       setQrPreview(pendingQrDataUrl);
+      toast("Đã chọn ảnh QR — bấm gửi để hoàn tất nhé!");
     } catch (err) {
       errEl.textContent = err.message || "Không thể xử lý ảnh QR.";
       errEl.hidden = false;
       e.target.value = "";
+    } finally {
+      if (dropBtn) dropBtn.textContent = origDropText;
     }
   });
 
@@ -725,6 +765,7 @@ function bindEvents() {
     }
 
     saveBtn.disabled = true;
+    saveBtn.textContent = "Đang gửi ảnh QR...";
     try {
       gameState.payoutInfo = await GameAPI.savePayoutInfo({ qrImage: pendingQrDataUrl, guestWish });
       lastPayoutHash = JSON.stringify({
@@ -743,7 +784,13 @@ function bindEvents() {
       errEl.hidden = false;
     } finally {
       saveBtn.disabled = false;
+      syncPayoutCard();
     }
+  });
+  window.addEventListener("offline", () => toast("Mất kết nối mạng — vui lòng kiểm tra lại Internet."));
+  window.addEventListener("online", () => {
+    toast("Đã kết nối lại mạng!");
+    if (isAuthenticated) syncFromServer();
   });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && isAuthenticated) {

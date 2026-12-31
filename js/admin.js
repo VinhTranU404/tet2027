@@ -15,6 +15,7 @@ let budgetVnd = 2000000;
 let expectedGuests = 0;
 let minRecommendedVnd = 0;
 let invites = [];
+let prevInvitesById = null;
 let lastInvitesHash = "";
 let currentFilter = "all";
 let activeQrInvite = null;
@@ -133,7 +134,29 @@ async function loadInvites({ silent = false } = {}) {
     const fresh = await adminFetch("/admin/invites", { method: "GET" });
     const hash = JSON.stringify(fresh);
     if (!silent || hash !== lastInvitesHash) {
+      if (silent && prevInvitesById) {
+        const events = [];
+        for (const inv of fresh) {
+          const prev = prevInvitesById.get(inv.id);
+          if (!prev) continue;
+          if (!prev.payoutQrImage && inv.payoutQrImage) {
+            events.push(`${inv.guestName} vừa gửi ảnh QR nhận lì xì!`);
+          }
+          if (!prev.lixiPlayed && inv.lixiPlayed) {
+            events.push(`${inv.guestName} vừa mở lì xì ${formatVND(inv.lixiAmount)}!`);
+          }
+          if (!prev.wheelPlayed && inv.wheelPlayed) {
+            events.push(`${inv.guestName} vừa quay trúng ${formatVND(inv.wheelAmount)}!`);
+          }
+        }
+        events.slice(0, 2).forEach((msg) => toast(msg));
+      }
       invites = fresh;
+      prevInvitesById = new Map(fresh.map((i) => [i.id, {
+        payoutQrImage: Boolean(i.payoutQrImage),
+        lixiPlayed: Boolean(i.lixiPlayed),
+        wheelPlayed: Boolean(i.wheelPlayed)
+      }]));
       lastInvitesHash = hash;
       render();
     }
@@ -645,6 +668,10 @@ async function tryLogin(key) {
     $("#admin-key-input").focus();
     return;
   }
+  const submitBtn = $("#auth-submit-btn");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Đang đăng nhập...";
+  const slowTimer = setTimeout(() => toast("Máy chủ đang khởi động, đợi thêm chút nhé..."), 5000);
   try {
     await loadInvites();
     await loadAdminConfig();
@@ -658,6 +685,10 @@ async function tryLogin(key) {
     adminKey = "";
     errEl.textContent = err.message || "Sai Admin Key.";
     errEl.hidden = false;
+  } finally {
+    clearTimeout(slowTimer);
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Đăng nhập quản trị";
   }
 }
 
@@ -673,11 +704,19 @@ function bindEvents() {
   $("#logout-btn").addEventListener("click", () => {
     stopAutoRefresh();
     lastInvitesHash = "";
+    prevInvitesById = null;
     sessionStorage.removeItem(SESSION_KEY);
     adminKey = "";
     $("#admin-app").hidden = true;
     $("#admin-auth").hidden = false;
     $("#admin-key-input").value = "";
+    toast("Đã đăng xuất trang quản trị.");
+  });
+
+  window.addEventListener("offline", () => toast("Mất kết nối mạng — dữ liệu chưa thể đồng bộ."));
+  window.addEventListener("online", () => {
+    toast("Đã kết nối lại mạng!");
+    if (adminKey && !$("#admin-app").hidden) loadInvites({ silent: true });
   });
 
   document.addEventListener("visibilitychange", () => {
@@ -723,6 +762,7 @@ function bindEvents() {
     }
     const saveBtn = $("#config-save-btn");
     saveBtn.disabled = true;
+    saveBtn.textContent = "Đang lưu...";
     try {
       const cfg = await adminFetch("/admin/config", {
         method: "PUT",
@@ -738,6 +778,7 @@ function bindEvents() {
       toast(err.message || "Không lưu được cấu hình quỹ.");
     } finally {
       saveBtn.disabled = false;
+      saveBtn.textContent = "Lưu cấu hình";
     }
   });
   $("#gen-code-btn").addEventListener("click", () => ($("#new-code").value = generateRandomCode()));
@@ -762,6 +803,7 @@ function bindEvents() {
 
     const btn = $("#create-submit-btn");
     btn.disabled = true;
+    btn.textContent = "Đang tạo...";
     try {
       await adminFetch("/admin/invites", { method: "POST", body: JSON.stringify({ code, guestName }) });
       $("#new-guest-name").value = "";
@@ -774,6 +816,7 @@ function bindEvents() {
       toast(err.message || "Không tạo được mã mời.");
     } finally {
       btn.disabled = false;
+      btn.textContent = "+ Tạo & Copy link";
     }
   });
 
