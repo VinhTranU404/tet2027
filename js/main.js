@@ -65,6 +65,27 @@ function getNextAction() {
 
 let revealCountRaf = 0;
 let activeRevealResult = null;
+let nyeBannerTimer = null;
+
+function getFirstName(fullName) {
+  const parts = String(fullName || "").trim().split(/\s+/).filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : "";
+}
+
+function triggerNyeCelebration(salvos = 8, confettiCount = 72) {
+  effects.launchFireworkShow(salvos);
+  effects.launchConfetti(confettiCount);
+  const banner = $("#nye-banner");
+  if (!banner) return;
+  banner.hidden = true;
+  void banner.offsetWidth;
+  banner.hidden = false;
+  if (nyeBannerTimer) clearTimeout(nyeBannerTimer);
+  nyeBannerTimer = setTimeout(() => {
+    banner.hidden = true;
+    nyeBannerTimer = null;
+  }, 4300);
+}
 
 function animateRevealValue(targetAmount) {
   const el = $("#reveal-value");
@@ -102,11 +123,12 @@ function showRevealModal(result) {
   $("#reveal-source").textContent = result.source;
   $("#reveal-img").src = ICON_PATHS[result.icon] || ICON_PATHS.lixi;
   $("#reveal-couplet").textContent = result.couplet;
+  const firstName = getFirstName(gameState.guestName);
   $("#reveal-title").textContent = !wonMoney
-    ? "Lộc Tinh Thần Đầu Năm!"
+    ? `Lộc Tinh Thần Đầu Năm${firstName ? `, ${firstName}` : ""}!`
     : result.amount >= 200000
-      ? "Đại Lộc Đinh Mùi! Quá rực rỡ!"
-      : "Chúc mừng bạn đã trúng lộc!";
+      ? `Đại Lộc Đinh Mùi${firstName ? ` Cho ${firstName}` : ""}!`
+      : `Chúc Mừng ${firstName || "Bạn"} Trúng Lộc!`;
   $("#reveal-wish").textContent = result.wish;
   $("#reveal-cta-btn").textContent = getNextAction().label;
   openModal("reveal-modal");
@@ -133,6 +155,13 @@ function handleReward(result) {
 }
 
 function syncUI() {
+  const heroEyebrow = $("#hero-eyebrow");
+  if (heroEyebrow) {
+    const cleanFull = String(gameState.guestName || "").trim();
+    heroEyebrow.textContent = isAuthenticated && cleanFull
+      ? `Chào ${cleanFull} • Mùng 1: 06/02/2027`
+      : "Tết Đinh Mùi • Mùng 1: 06/02/2027";
+  }
   $("#header-balance").textContent = formatVND(gameState.balance);
   $("#petals-toggle").setAttribute("aria-pressed", String(prefs.petalsOn));
   $("#fireworks-toggle").setAttribute("aria-pressed", String(prefs.fireworksOn));
@@ -166,7 +195,10 @@ function syncUI() {
   if (wheelDone && gameState.results?.wheel) {
     wheelStatus.textContent = `Bạn đã dùng hết 1 lượt quay và trúng ${formatVND(gameState.results.wheel.amount)}. Chúc mừng năm mới!`;
   } else if (!wheelGame.isSpinning() && !wheelDone) {
-    wheelStatus.textContent = "Bạn có 1 lượt quay khai xuân — chúc bạn trúng Lộc Đại Phát!";
+    const firstName = getFirstName(gameState.guestName);
+    wheelStatus.textContent = firstName
+      ? `Chào ${firstName}, bạn có 1 lượt quay khai xuân — chúc trúng Lộc Đại Phát!`
+      : "Bạn có 1 lượt quay khai xuân — chúc bạn trúng Lộc Đại Phát!";
   }
 
   syncPayoutCard();
@@ -348,7 +380,7 @@ function updateCountdown() {
     ["#cd-days", "#cd-hours", "#cd-mins", "#cd-secs"].forEach((s) => ($(s).textContent = "00"));
     if (!nyeTriggered && prefs.fireworksOn) {
       nyeTriggered = true;
-      effects.launchFireworkShow(7);
+      triggerNyeCelebration(9, 84);
     }
     return;
   }
@@ -689,8 +721,7 @@ function bindEvents() {
   });
 
   $("#nye-show-btn").addEventListener("click", () => {
-    effects.launchFireworkShow(6);
-    effects.launchConfetti(60);
+    triggerNyeCelebration(8, 72);
     toast("Chúc Mừng Năm Mới Đinh Mùi 2027 — Vạn Sự Như Ý!");
   });
 

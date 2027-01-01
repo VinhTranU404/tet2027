@@ -287,6 +287,22 @@ body {
 .budget-fill.is-warn { background: linear-gradient(90deg, #d97706, #fbbf24); }
 .budget-fill.is-over { background: linear-gradient(90deg, #b91c1c, #f87171); }
 
+/* Compact Quick Summary Strip */
+.budget-insights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px dashed rgba(240, 201, 105, 0.22);
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.budget-insights[hidden] { display: none; }
+.insight-item { display: inline-flex; align-items: center; gap: 5px; }
+.insight-item strong { color: var(--gold-200); }
+
 /* Create Invite Slide-over Drawer */
 .drawer-backdrop {
   position: fixed;

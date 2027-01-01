@@ -629,6 +629,56 @@ body::before {
   transform: translateY(0);
 }
 
+/* Festive NYE Fireworks Banner */
+.nye-banner {
+  position: fixed;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 130;
+  pointer-events: none;
+  text-align: center;
+  padding: 20px 30px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 40%, rgba(84, 10, 19, 0.88), rgba(34, 3, 7, 0.72));
+  border: 1.5px solid var(--gold-line-strong);
+  box-shadow: 0 24px 60px rgba(10, 0, 2, 0.6), 0 0 48px rgba(245, 204, 102, 0.28);
+  backdrop-filter: blur(8px);
+  width: min(440px, calc(100% - 32px));
+  animation: nyeBannerShow 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.nye-banner[hidden] { display: none; }
+.nye-banner span {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-200);
+}
+.nye-banner strong {
+  display: block;
+  margin: 6px 0 4px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 2.85rem);
+  line-height: 1.1;
+  background: linear-gradient(120deg, #fff6d2 0%, #f6cd68 50%, #dfa133 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.nye-banner small {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-soft);
+}
+@keyframes nyeBannerShow {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.9); }
+  14% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  80% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -18px) scale(0.97); }
+}
+
 /* =====================================================================
    Mini-Game Hub
    ===================================================================== */

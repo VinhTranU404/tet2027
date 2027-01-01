@@ -276,6 +276,30 @@ function render() {
   const wishesCount = invites.filter((i) => i.guestWish && String(i.guestWish).trim()).length;
   const wishesBtn = $("#open-wishes-btn");
   if (wishesBtn) wishesBtn.textContent = `Lời chúc (${wishesCount})`;
+  const insightsEl = $("#budget-insights");
+  if (insightsEl) {
+    if (total === 0) {
+      insightsEl.hidden = true;
+    } else {
+      const doneBoth = invites.filter((i) => i.lixiPlayed && i.wheelPlayed).length;
+      const donePct = Math.round((doneBoth / total) * 100);
+      const qrCount = winners.filter((i) => Boolean(i.payoutQrImage)).length;
+      const topWinner = winners.reduce(
+        (best, i) => (!best || Number(i.balance || 0) > Number(best.balance || 0) ? i : best),
+        null
+      );
+      const avgWin = winners.length
+        ? Math.round(winners.reduce((s, i) => s + Number(i.balance || 0), 0) / winners.length)
+        : 0;
+      insightsEl.hidden = false;
+      insightsEl.innerHTML = `
+        <span class="insight-item">Lộc cao nhất: <strong>${topWinner ? `${formatVND(topWinner.balance)} (${escapeHtml(topWinner.guestName)})` : "Chưa có"}</strong></span>
+        <span class="insight-item">Trung bình: <strong>${winners.length ? `${formatVND(avgWin)}/người` : "—"}</strong></span>
+        <span class="insight-item">Đã gửi QR: <strong>${qrCount}/${winners.length}</strong></span>
+        <span class="insight-item">Xong 2 game: <strong>${doneBoth}/${total} (${donePct}%)</strong></span>
+      `;
+    }
+  }
   renderBudget();
 
   const rowPriority = (inv) => {

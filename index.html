@@ -30,7 +30,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="css/tokens.css?v=9" />
-  <link rel="stylesheet" href="css/main.css?v=10" />
+  <link rel="stylesheet" href="css/main.css?v=11" />
 </head>
 <body>
   <!-- Ambient Falling Blossoms & Celebration FX -->
@@ -188,7 +188,7 @@
         <div class="hero-copy">
           <div class="eyebrow-pill">
             <img src="assets/icons/hoamai.png" alt="" width="18" height="18" />
-            <span>Tết Đinh Mùi • Mùng 1: 06/02/2027</span>
+            <span id="hero-eyebrow">Tết Đinh Mùi • Mùng 1: 06/02/2027</span>
           </div>
 
           <h1 class="hero-title">
@@ -532,9 +532,16 @@
   <!-- Background Music (Uploaded Track) -->
   <audio id="bgm-audio" src="assets/bgm-tet-2027.mp3" loop preload="auto"></audio>
 
+  <!-- NYE Fireworks Overlay Banner (non-blocking) -->
+  <div class="nye-banner" id="nye-banner" aria-hidden="true" hidden>
+    <span>Cung Chúc Tân Xuân</span>
+    <strong>Đinh Mùi 2027</strong>
+    <small>An Khang Thịnh Vượng • Vạn Sự Như Ý</small>
+  </div>
+
   <!-- Toast Stack -->
   <div class="toast-root" id="toast-root" aria-live="polite"></div>
 
-  <script type="module" src="js/main.js?v=10"></script>
+  <script type="module" src="js/main.js?v=11"></script>
 </body>
 </html>
