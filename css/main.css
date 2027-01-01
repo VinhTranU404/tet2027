@@ -629,25 +629,30 @@ body::before {
   transform: translateY(0);
 }
 
-/* Festive NYE Fireworks Banner */
+/* Festive NYE Fireworks Banner (class-based so it stays visible even with reduced motion) */
 .nye-banner {
   position: fixed;
   top: 22%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, 16px) scale(0.92);
+  opacity: 0;
   z-index: 130;
   pointer-events: none;
   text-align: center;
   padding: 20px 30px;
   border-radius: 26px;
-  background: radial-gradient(circle at 50% 40%, rgba(84, 10, 19, 0.88), rgba(34, 3, 7, 0.72));
+  background: radial-gradient(circle at 50% 40%, rgba(84, 10, 19, 0.92), rgba(34, 3, 7, 0.84));
   border: 1.5px solid var(--gold-line-strong);
-  box-shadow: 0 24px 60px rgba(10, 0, 2, 0.6), 0 0 48px rgba(245, 204, 102, 0.28);
+  box-shadow: 0 24px 60px rgba(10, 0, 2, 0.65), 0 0 48px rgba(245, 204, 102, 0.34);
   backdrop-filter: blur(8px);
   width: min(440px, calc(100% - 32px));
-  animation: nyeBannerShow 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .nye-banner[hidden] { display: none; }
+.nye-banner.is-showing {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
 .nye-banner span {
   display: block;
   font-size: 0.78rem;
@@ -671,12 +676,6 @@ body::before {
   display: block;
   font-size: 0.84rem;
   color: var(--text-soft);
-}
-@keyframes nyeBannerShow {
-  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.9); }
-  14% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  80% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -18px) scale(0.97); }
 }
 
 /* =====================================================================

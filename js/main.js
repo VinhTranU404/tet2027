@@ -77,14 +77,21 @@ function triggerNyeCelebration(salvos = 8, confettiCount = 72) {
   effects.launchConfetti(confettiCount);
   const banner = $("#nye-banner");
   if (!banner) return;
-  banner.hidden = true;
-  void banner.offsetWidth;
-  banner.hidden = false;
-  if (nyeBannerTimer) clearTimeout(nyeBannerTimer);
-  nyeBannerTimer = setTimeout(() => {
-    banner.hidden = true;
+  if (nyeBannerTimer) {
+    clearTimeout(nyeBannerTimer);
     nyeBannerTimer = null;
-  }, 4300);
+  }
+  banner.hidden = false;
+  banner.classList.remove("is-showing");
+  void banner.offsetWidth;
+  banner.classList.add("is-showing");
+  nyeBannerTimer = setTimeout(() => {
+    banner.classList.remove("is-showing");
+    nyeBannerTimer = setTimeout(() => {
+      banner.hidden = true;
+      nyeBannerTimer = null;
+    }, 420);
+  }, 3800);
 }
 
 function animateRevealValue(targetAmount) {
