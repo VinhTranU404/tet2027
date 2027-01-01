@@ -923,6 +923,30 @@ function bindEvents() {
   });
 }
 
+function initScrollReveal() {
+  if (
+    !("IntersectionObserver" in window) ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+  const targets = $$(".section-divider, .section-heading, .game-toolbar, .site-footer");
+  if (!targets.length) return;
+  targets.forEach((el) => el.classList.add("reveal-on-scroll"));
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+  );
+  targets.forEach((el) => io.observe(el));
+}
+
 async function boot() {
   renderTicker([]);
   lixiGame.shuffle(false);
@@ -931,6 +955,7 @@ async function boot() {
   setInterval(updateCountdown, 1000);
   audio.bind();
   bindEvents();
+  initScrollReveal();
   effects.start();
   watchServerWake("#server-pill");
   try {
