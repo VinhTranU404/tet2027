@@ -33,10 +33,16 @@ function closeAllMenus() {
   $$(".more-btn").forEach((b) => b.setAttribute("aria-expanded", "false"));
 }
 
+function buildInviteMessage(inv) {
+  const link = buildShareLink(inv.code);
+  return `Chúc mừng năm mới Đinh Mùi 2027! Mình gửi ${inv.guestName} link mở lì xì đầu năm nè: ${link} (Mã mời: ${inv.code}). Chơi đủ 2 lượt rồi gửi ảnh QR nhận lộc nha!`;
+}
+
 function openFloatingMenu(btn, inv) {
   const fm = $("#floating-menu");
   const canPay = Number(inv.balance || 0) > 0;
   fm.innerHTML = `
+    <button type="button" class="menu-item" role="menuitem" data-action="copy-msg" data-id="${inv.id}">Copy lời nhắn mời</button>
     ${canPay ? `<button type="button" class="menu-item" role="menuitem" data-action="copy" data-code="${escapeHtml(inv.code)}">Copy link mời</button>` : ""}
     <button type="button" class="menu-item" role="menuitem" data-action="toggle" data-id="${inv.id}" data-next-active="${!inv.active}">${inv.active ? "Khóa mã mời" : "Mở lại mã mời"}</button>
     <button type="button" class="menu-item" role="menuitem" data-action="reset" data-id="${inv.id}">Reset lượt chơi</button>
@@ -267,6 +273,9 @@ function render() {
   setCnt("#count-unpaid", unpaidCount);
   setCnt("#count-played", playedCount);
   setCnt("#count-pending", pendingCount);
+  const wishesCount = invites.filter((i) => i.guestWish && String(i.guestWish).trim()).length;
+  const wishesBtn = $("#open-wishes-btn");
+  if (wishesBtn) wishesBtn.textContent = `Lời chúc (${wishesCount})`;
   renderBudget();
 
   const rowPriority = (inv) => {
@@ -473,6 +482,38 @@ function updateConfigPreview() {
   `;
 }
 
+function openWishesModal() {
+  closeAllMenus();
+  const list = invites
+    .filter((i) => i.guestWish && String(i.guestWish).trim())
+    .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+  const grid = $("#wishes-grid");
+  if (!list.length) {
+    grid.innerHTML = `<div class="wishes-empty">Chưa có lời chúc nào từ bạn bè — khi mọi người chơi xong & gửi ảnh QR sẽ hiện ở đây nhé!</div>`;
+  } else {
+    grid.innerHTML = list
+      .map(
+        (inv) => `
+        <article class="wish-tile">
+          <div class="wish-tile-head">
+            <span class="guest-avatar" aria-hidden="true">${escapeHtml(getInitials(inv.guestName))}</span>
+            <div class="wish-tile-meta">
+              <strong>${escapeHtml(inv.guestName)}</strong>
+              <small>${escapeHtml(inv.code)}${Number(inv.balance || 0) > 0 ? ` • Lộc ${formatVND(inv.balance)}` : ""}</small>
+            </div>
+          </div>
+          <p class="wish-tile-text">“${escapeHtml(inv.guestWish)}”</p>
+        </article>`
+      )
+      .join("");
+  }
+  $("#wishes-modal").hidden = false;
+}
+
+function closeWishesModal() {
+  $("#wishes-modal").hidden = true;
+}
+
 function openConfigModal(focusField = "budget") {
   $("#config-budget-input").value = String(budgetVnd);
   $("#config-guests-input").value = String(expectedGuests);
@@ -569,6 +610,11 @@ async function handleAction(e) {
       const link = buildShareLink(code);
       await copyText(link);
       toast(`Đã copy link gửi bạn: ${link}`);
+    } else if (action === "copy-msg") {
+      if (inv) {
+        await copyText(buildInviteMessage(inv));
+        toast(`Đã copy lời nhắn mời cho ${inv.guestName}!`);
+      }
     } else if (action === "toggle") {
       const enable = nextActive === "true";
       if (!enable) {
@@ -739,6 +785,11 @@ function bindEvents() {
   $("#drawer-cancel-btn").addEventListener("click", closeCreateDrawer);
   $("#create-drawer").addEventListener("click", (e) => { if (e.target.id === "create-drawer") closeCreateDrawer(); });
 
+  $("#open-wishes-btn").addEventListener("click", openWishesModal);
+  $("#wishes-close-btn").addEventListener("click", closeWishesModal);
+  $("#wishes-done-btn").addEventListener("click", closeWishesModal);
+  $("#wishes-modal").addEventListener("click", (e) => { if (e.target.id === "wishes-modal") closeWishesModal(); });
+
   $("#export-csv-btn").addEventListener("click", exportCSV);
   $("#edit-guests-btn").addEventListener("click", () => openConfigModal("guests"));
   $("#edit-budget-btn").addEventListener("click", () => openConfigModal("budget"));
@@ -810,8 +861,8 @@ function bindEvents() {
       $("#new-code").value = "";
       closeCreateDrawer();
       await loadInvites();
-      navigator.clipboard?.writeText(buildShareLink(code)).catch(() => {});
-      toast(`Đã tạo mã ${code} cho ${guestName} (đã copy link)!`);
+      copyText(buildInviteMessage({ guestName, code })).catch(() => {});
+      toast(`Đã tạo mã ${code} và copy sẵn lời nhắn mời gửi ${guestName}!`);
     } catch (err) {
       toast(err.message || "Không tạo được mã mời.");
     } finally {
@@ -857,6 +908,7 @@ function bindEvents() {
       if (openMenuId) closeAllMenus();
       else if (!$("#confirm-modal").hidden) resolveConfirm(false);
       else if (!$("#qr-modal").hidden) closeQrModal();
+      else if (!$("#wishes-modal").hidden) closeWishesModal();
       else if (!$("#config-modal").hidden) closeConfigModal();
       else if (!$("#create-drawer").hidden) closeCreateDrawer();
     }

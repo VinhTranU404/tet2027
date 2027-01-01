@@ -630,6 +630,61 @@ body {
 .confirm-desc { margin: 2px 0 8px; font-size: 0.9rem; color: var(--text-soft); line-height: 1.55; }
 .confirm-desc strong { color: var(--gold-100); }
 
+/* Wishes Wall Modal */
+.wishes-card {
+  width: min(760px, 100%);
+  max-height: min(86vh, 720px);
+  gap: 14px;
+}
+.wishes-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  overflow-y: auto;
+  max-height: 52vh;
+  padding: 2px 4px;
+  text-align: left;
+}
+.wish-tile {
+  padding: 15px 16px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(245, 204, 102, 0.14), transparent 55%),
+    var(--lacquer-inset);
+  border: 1px solid var(--gold-line);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.wish-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wish-tile-meta { min-width: 0; flex: 1; }
+.wish-tile-meta strong { display: block; color: var(--gold-100); font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wish-tile-meta small { display: block; color: var(--text-muted); font-size: 0.76rem; }
+.wish-tile-text {
+  margin: 0;
+  color: var(--gold-200);
+  font-size: 0.9rem;
+  font-style: italic;
+  line-height: 1.5;
+  padding-left: 10px;
+  border-left: 2.5px solid var(--gold-300);
+}
+.wishes-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+@media (max-width: 640px) {
+  .wishes-grid { grid-template-columns: 1fr; }
+}
+
 .qr-close {
   position: absolute;
   top: 12px;

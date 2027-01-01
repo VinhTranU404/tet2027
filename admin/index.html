@@ -14,8 +14,8 @@
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="../css/tokens.css?v=8" />
-  <link rel="stylesheet" href="../css/admin.css?v=8" />
+  <link rel="stylesheet" href="../css/tokens.css?v=9" />
+  <link rel="stylesheet" href="../css/admin.css?v=9" />
 </head>
 <body>
   <!-- Admin Key Login Screen -->
@@ -136,6 +136,7 @@
           </div>
 
           <div class="budget-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="open-wishes-btn">Lời chúc (0)</button>
             <button type="button" class="btn btn-outline btn-sm" id="edit-guests-btn">Số người dự kiến: Tự động</button>
             <button type="button" class="btn btn-soft-gold btn-sm" id="edit-budget-btn">Chỉnh ngân sách</button>
           </div>
@@ -289,6 +290,19 @@
     </div>
   </div>
 
+  <!-- Wishes Wall Modal -->
+  <div class="qr-backdrop" id="wishes-modal" role="dialog" aria-modal="true" aria-labelledby="wishes-title" hidden>
+    <div class="qr-card wishes-card">
+      <button type="button" class="qr-close" id="wishes-close-btn" aria-label="Đóng">×</button>
+      <span class="kicker">Kỷ Niệm Tết Đinh Mùi 2027</span>
+      <h3 id="wishes-title">Bức Tường Lời Chúc</h3>
+      <div class="wishes-grid" id="wishes-grid"></div>
+      <div class="qr-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="wishes-done-btn">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Confirm Modal -->
   <div class="qr-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
     <div class="qr-card confirm-card">
@@ -305,8 +319,8 @@
 
   <div class="toast-root" id="toast-root" aria-live="polite"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script type="module" src="../js/admin.js?v=8"></script>
+  <script src="../js/vendor/jsQR.js?v=1.4.0"></script>
+  <script src="../js/vendor/qrcode.min.js?v=1.4.4"></script>
+  <script type="module" src="../js/admin.js?v=9"></script>
 </body>
 </html>

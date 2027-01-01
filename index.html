@@ -29,8 +29,8 @@
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/tokens.css?v=8" />
-  <link rel="stylesheet" href="css/main.css?v=8" />
+  <link rel="stylesheet" href="css/tokens.css?v=9" />
+  <link rel="stylesheet" href="css/main.css?v=9" />
 </head>
 <body>
   <!-- Ambient Falling Blossoms & Celebration FX -->
@@ -476,7 +476,10 @@
 
             <div class="payout-footer">
               <small id="payout-footer-note">Ảnh QR được bảo mật, chỉ người tổ chức thấy trong trang quản trị.</small>
-              <button type="submit" class="btn btn-gold" id="payout-save-btn">Gửi ảnh QR nhận lộc</button>
+              <div class="payout-footer-btns">
+                <button type="button" class="btn btn-outline" id="payout-save-card-btn">Lưu ảnh tổng lộc</button>
+                <button type="submit" class="btn btn-gold" id="payout-save-btn">Gửi ảnh QR nhận lộc</button>
+              </div>
             </div>
           </form>
         </div>
@@ -520,6 +523,7 @@
       <p class="reveal-wish" id="reveal-wish"></p>
 
       <div class="reveal-actions">
+        <button type="button" class="btn btn-outline btn-lg" id="reveal-save-card-btn">Lưu ảnh thiệp</button>
         <button type="button" class="btn btn-gold btn-lg" id="reveal-cta-btn" data-close-modal="reveal-modal">Nhận lộc &amp; Chơi tiếp</button>
       </div>
     </div>
@@ -531,6 +535,6 @@
   <!-- Toast Stack -->
   <div class="toast-root" id="toast-root" aria-live="polite"></div>
 
-  <script type="module" src="js/main.js?v=8"></script>
+  <script type="module" src="js/main.js?v=9"></script>
 </body>
 </html>

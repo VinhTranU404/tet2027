@@ -9,6 +9,7 @@ import { createEffects } from "./effects.js";
 import { createAudioController } from "./audio.js?v=4";
 import { createLixiGame } from "./lixi.js?v=7";
 import { createWheelGame } from "./wheel.js?v=7";
+import { saveOrShareGreetingCard } from "./card.js?v=9";
 
 const STATE_POLL_MS = 5000;
 
@@ -63,6 +64,7 @@ function getNextAction() {
 }
 
 let revealCountRaf = 0;
+let activeRevealResult = null;
 
 function animateRevealValue(targetAmount) {
   const el = $("#reveal-value");
@@ -95,6 +97,7 @@ function animateRevealValue(targetAmount) {
 }
 
 function showRevealModal(result) {
+  activeRevealResult = result;
   const wonMoney = Number(result.amount || 0) > 0;
   $("#reveal-source").textContent = result.source;
   $("#reveal-img").src = ICON_PATHS[result.icon] || ICON_PATHS.lixi;
@@ -774,6 +777,52 @@ function bindEvents() {
       if (card && !card.hidden) {
         setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
       }
+    }
+  });
+
+  $("#reveal-save-card-btn")?.addEventListener("click", async (e) => {
+    if (!activeRevealResult) return;
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = "Đang vẽ thiệp...";
+    try {
+      const mode = await saveOrShareGreetingCard({
+        guestName: gameState.guestName,
+        source: activeRevealResult.source,
+        amount: activeRevealResult.amount,
+        couplet: activeRevealResult.couplet,
+        wish: activeRevealResult.wish
+      });
+      if (mode === "downloaded") toast("Đã tải ảnh thiệp Lộc Xuân 2027!");
+      else if (mode === "shared") toast("Đã mở chia sẻ ảnh thiệp!");
+    } catch {
+      toast("Không tạo được ảnh thiệp — thử lại nhé.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Lưu ảnh thiệp";
+    }
+  });
+
+  $("#payout-save-card-btn")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = "Đang vẽ thiệp...";
+    try {
+      const lastRes = gameState.results?.wheel || gameState.results?.lixi;
+      const mode = await saveOrShareGreetingCard({
+        guestName: gameState.guestName,
+        source: "Tổng Lộc Xuân Đinh Mùi 2027",
+        amount: gameState.balance,
+        couplet: lastRes?.couplet || "An Khang Thịnh Vượng",
+        wish: lastRes?.wish || "Chúc mừng năm mới Đinh Mùi 2027 — Tấn tài tấn lộc, vạn sự như ý!"
+      });
+      if (mode === "downloaded") toast("Đã tải ảnh thiệp tổng lộc 2027!");
+      else if (mode === "shared") toast("Đã mở chia sẻ ảnh thiệp!");
+    } catch {
+      toast("Không tạo được ảnh thiệp — thử lại nhé.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Lưu ảnh tổng lộc";
     }
   });
 
