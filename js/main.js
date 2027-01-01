@@ -3,8 +3,8 @@
    ===================================================================== */
 
 import { APP_CONFIG, ICON_PATHS } from "./config.js";
-import { GameAPI } from "./api.js";
-import { $, $$, closeModal, escapeHtml, formatVND, loadPrefs, openModal, savePrefs, toast } from "./ui.js";
+import { GameAPI } from "./api.js?v=8";
+import { $, $$, closeModal, escapeHtml, formatVND, loadPrefs, openModal, savePrefs, toast, watchServerWake } from "./ui.js?v=8";
 import { createEffects } from "./effects.js";
 import { createAudioController } from "./audio.js?v=4";
 import { createLixiGame } from "./lixi.js?v=7";
@@ -881,6 +881,9 @@ async function boot() {
   updateCountdown();
   setInterval(updateCountdown, 1000);
   audio.bind();
+  bindEvents();
+  effects.start();
+  watchServerWake("#server-pill");
   try {
     gameState = await GameAPI.getState();
     isAuthenticated = true;
@@ -903,8 +906,6 @@ async function boot() {
   }
   lixiGame.render(false);
   syncUI();
-  bindEvents();
-  effects.start();
 }
 
 boot();

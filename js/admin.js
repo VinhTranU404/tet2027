@@ -3,7 +3,7 @@
    ===================================================================== */
 
 import { APP_CONFIG } from "./config.js";
-import { $, $$, escapeHtml, formatVND, toast } from "./ui.js";
+import { $, $$, escapeHtml, formatVND, toast, watchServerWake } from "./ui.js?v=8";
 import { buildDynamicVietQr } from "./vietqr.js";
 
 const SESSION_KEY = "loc_xuan_admin_key";
@@ -885,4 +885,5 @@ function bindEvents() {
 }
 
 bindEvents();
+watchServerWake("#admin-server-pill");
 if (adminKey) tryLogin(adminKey);

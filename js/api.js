@@ -3,6 +3,7 @@
    ===================================================================== */
 
 import { APP_CONFIG } from "./config.js";
+import { toast } from "./ui.js?v=8";
 
 const TOKEN_KEY = "loc_xuan_2027_session_token";
 let memoryToken = "";
@@ -34,6 +35,10 @@ async function request(path, options = {}) {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {})
   };
+  const isGameAction = path.startsWith("/game/") && options.method && options.method !== "GET";
+  const slowTimer = isGameAction
+    ? setTimeout(() => toast("Máy chủ đang phản hồi hơi chậm, bạn đợi thêm chút nhé..."), 5000)
+    : 0;
   let res;
   try {
     res = await fetch(url, {
@@ -45,6 +50,8 @@ async function request(path, options = {}) {
     const err = new Error("Không kết nối được máy chủ. Vui lòng thử lại sau ít phút.");
     err.status = 0;
     throw err;
+  } finally {
+    if (slowTimer) clearTimeout(slowTimer);
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

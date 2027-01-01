@@ -146,6 +146,59 @@ code {
   background: rgba(185, 28, 28, 0.4);
 }
 
+/* Shared Server Wake-up Status Pill (silent when server is fast) */
+.server-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  color: #fde68a;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.server-pill[hidden] { display: none; }
+.server-pill-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 8px #fbbf24;
+  animation: serverPulse 1.3s ease-in-out infinite;
+}
+.server-pill.is-ready {
+  background: var(--jade-soft);
+  border-color: var(--jade-line);
+  color: var(--jade-text);
+}
+.server-pill.is-ready .server-pill-dot {
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+  animation: none;
+}
+.server-pill.is-error {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--danger-text);
+}
+.server-pill.is-error .server-pill-dot {
+  background: #f87171;
+  box-shadow: 0 0 8px #f87171;
+  animation: none;
+}
+@keyframes serverPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.78); }
+}
+
 /* Shared Toast */
 .toast-root {
   position: fixed;

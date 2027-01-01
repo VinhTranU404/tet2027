@@ -67,3 +67,35 @@ export function savePrefs(prefs) {
     // Ignore storage errors
   }
 }
+
+export function watchServerWake(pillSel) {
+  const pill = $(pillSel);
+  const textEl = pill ? pill.querySelector(".server-pill-text") : null;
+  let shown = false;
+  const slowTimer = setTimeout(() => {
+    if (!pill || !textEl) return;
+    shown = true;
+    pill.className = "server-pill";
+    textEl.textContent = "Máy chủ đang khởi động (~30–50s), bạn cứ nhập mã trước nhé...";
+    pill.hidden = false;
+  }, 1500);
+
+  fetch(`${APP_CONFIG.API_BASE_URL}/health`, { method: "GET", cache: "no-store" })
+    .then((res) => {
+      clearTimeout(slowTimer);
+      if (!pill || !textEl) return;
+      if (!res.ok) throw new Error("health check failed");
+      if (shown) {
+        pill.className = "server-pill is-ready";
+        textEl.textContent = "Máy chủ đã sẵn sàng!";
+        setTimeout(() => { pill.hidden = true; }, 2500);
+      }
+    })
+    .catch(() => {
+      clearTimeout(slowTimer);
+      if (!pill || !textEl) return;
+      pill.className = "server-pill is-error";
+      textEl.textContent = "Không kết nối được máy chủ — thử tải lại trang nhé.";
+      pill.hidden = false;
+    });
+}

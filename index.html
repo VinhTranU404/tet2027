@@ -29,8 +29,8 @@
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/tokens.css?v=3" />
-  <link rel="stylesheet" href="css/main.css?v=7" />
+  <link rel="stylesheet" href="css/tokens.css?v=8" />
+  <link rel="stylesheet" href="css/main.css?v=8" />
 </head>
 <body>
   <!-- Ambient Falling Blossoms & Celebration FX -->
@@ -75,6 +75,10 @@
         </button>
       </form>
       <button type="button" class="gate-switch" id="gate-switch-btn" hidden>Đổi mã mời khác</button>
+      <div class="server-pill" id="server-pill" role="status" aria-live="polite" hidden>
+        <span class="server-pill-dot" aria-hidden="true"></span>
+        <span class="server-pill-text"></span>
+      </div>
     </div>
   </div>
 
@@ -527,6 +531,6 @@
   <!-- Toast Stack -->
   <div class="toast-root" id="toast-root" aria-live="polite"></div>
 
-  <script type="module" src="js/main.js?v=7"></script>
+  <script type="module" src="js/main.js?v=8"></script>
 </body>
 </html>

@@ -14,8 +14,8 @@
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="../css/tokens.css?v=3" />
-  <link rel="stylesheet" href="../css/admin.css?v=3" />
+  <link rel="stylesheet" href="../css/tokens.css?v=8" />
+  <link rel="stylesheet" href="../css/admin.css?v=8" />
 </head>
 <body>
   <!-- Admin Key Login Screen -->
@@ -40,6 +40,10 @@
       <button type="submit" class="btn btn-gold btn-block btn-shimmer" id="auth-submit-btn">
         Đăng nhập quản trị
       </button>
+      <div class="server-pill" id="admin-server-pill" role="status" aria-live="polite" hidden>
+        <span class="server-pill-dot" aria-hidden="true"></span>
+        <span class="server-pill-text"></span>
+      </div>
       <a href="../index.html" class="back-link">← Về trang chơi game</a>
     </form>
   </div>
@@ -303,6 +307,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script type="module" src="../js/admin.js"></script>
+  <script type="module" src="../js/admin.js?v=8"></script>
 </body>
 </html>
